@@ -74,13 +74,14 @@ export function useAuth() {
 
   const sendCustomizedEmailVerification = async (user: User): Promise<void> => {
     let actionCodeSettings: ActionCodeSettings | null = null
+    const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
     if (isWlHelperUrl()) {
       actionCodeSettings = {
         url: `${location.href}&emailVerified=true&email=${user.email}`
       }
-    } else {
+    } else if (baseAppUrl.includes('test.')) {
       actionCodeSettings = {
-        url: `${location.origin}`
+        url: baseAppUrl
       }
     }
     await sendEmailVerification(user, actionCodeSettings)
@@ -116,13 +117,14 @@ export function useAuth() {
 
   const sendCustomizedPasswordResetEmail = async (email: string): Promise<void> => {
     let actionCodeSettings: ActionCodeSettings | undefined = undefined
+    const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
     if (isWlHelperUrl()) {
       actionCodeSettings = {
         url: `${location.href.replace('auth/reset-password', 'auth/new-password')}`
       }
-    } else {
+    } else if (baseAppUrl.includes('test.')) {
       actionCodeSettings = {
-        url: `${location.origin}/auth/new-password`
+        url: `${baseAppUrl}/auth/new-password`
       }
     }
     const auth = getAuth()

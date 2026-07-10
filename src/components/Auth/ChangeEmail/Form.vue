@@ -56,6 +56,7 @@
       const auth = getAuth()
       if (!auth.currentUser) return
       let actionCodeSettings: ActionCodeSettings | null = null
+      const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
       if (isWlHelperUrl()) {
         const url = new URL(location.href)
         url.searchParams.delete('token')
@@ -66,6 +67,10 @@
 
         actionCodeSettings = {
           url: url.toString()
+        }
+      } else if (baseAppUrl.includes('test.')) {
+        actionCodeSettings = {
+          url: baseAppUrl
         }
       }
       await verifyBeforeUpdateEmail(auth.currentUser, values.email, actionCodeSettings)
