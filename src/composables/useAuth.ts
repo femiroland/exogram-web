@@ -78,6 +78,10 @@ export function useAuth() {
       actionCodeSettings = {
         url: `${location.href}&emailVerified=true&email=${user.email}`
       }
+    } else {
+      actionCodeSettings = {
+        url: `${location.origin}`
+      }
     }
     await sendEmailVerification(user, actionCodeSettings)
   }
@@ -115,6 +119,10 @@ export function useAuth() {
     if (isWlHelperUrl()) {
       actionCodeSettings = {
         url: `${location.href.replace('auth/reset-password', 'auth/new-password')}`
+      }
+    } else {
+      actionCodeSettings = {
+        url: `${location.origin}/auth/new-password`
       }
     }
     const auth = getAuth()
