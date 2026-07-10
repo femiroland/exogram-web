@@ -124,7 +124,7 @@ export function useAuth() {
       }
     } else if (baseAppUrl.includes('test.')) {
       actionCodeSettings = {
-        url: `${baseAppUrl}/auth/new-password`
+        url: `${baseAppUrl}/new-password`
       }
     }
     const auth = getAuth()

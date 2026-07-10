@@ -49,6 +49,10 @@
       await applyActionCode(auth, route.query.oobCode?.toString() || '')
       const continueUrl = route.query.continueUrl
       if (continueUrl) {
+        if (auth.currentUser) {
+          await auth.currentUser.reload()
+          await auth.currentUser.getIdToken(true)
+        }
         location.href = continueUrl.toString()
       } else {
         toast.add({
