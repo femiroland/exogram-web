@@ -74,14 +74,14 @@ export function useAuth() {
 
   const sendCustomizedEmailVerification = async (user: User): Promise<void> => {
     let actionCodeSettings: ActionCodeSettings | null = null
-    const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
+    const verificationRedirectUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_VERIFICATION_REDIRECT_URL
     if (isWlHelperUrl()) {
       actionCodeSettings = {
         url: `${location.href}&emailVerified=true&email=${user.email}`
       }
-    } else if (baseAppUrl.includes('test.')) {
+    } else if (verificationRedirectUrl) {
       actionCodeSettings = {
-        url: baseAppUrl
+        url: `${verificationRedirectUrl}/deeplink?forwardCode=true`
       }
     }
     await sendEmailVerification(user, actionCodeSettings)
@@ -117,14 +117,14 @@ export function useAuth() {
 
   const sendCustomizedPasswordResetEmail = async (email: string): Promise<void> => {
     let actionCodeSettings: ActionCodeSettings | undefined = undefined
-    const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
+    const verificationRedirectUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_VERIFICATION_REDIRECT_URL
     if (isWlHelperUrl()) {
       actionCodeSettings = {
         url: `${location.href.replace('auth/reset-password', 'auth/new-password')}`
       }
-    } else if (baseAppUrl.includes('test.')) {
+    } else if (verificationRedirectUrl) {
       actionCodeSettings = {
-        url: `${baseAppUrl}/new-password`
+        url: `${verificationRedirectUrl}/new-password`
       }
     }
     const auth = getAuth()

@@ -56,7 +56,7 @@
       const auth = getAuth()
       if (!auth.currentUser) return
       let actionCodeSettings: ActionCodeSettings | null = null
-      const baseAppUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL ?? ''
+      const verificationRedirectUrl = import.meta.env.VITE_TEMP_NUMBER_FRONTEND_VERIFICATION_REDIRECT_URL
       if (isWlHelperUrl()) {
         const url = new URL(location.href)
         url.searchParams.delete('token')
@@ -68,9 +68,9 @@
         actionCodeSettings = {
           url: url.toString()
         }
-      } else if (baseAppUrl.includes('test.')) {
+      } else if (verificationRedirectUrl) {
         actionCodeSettings = {
-          url: baseAppUrl
+          url: `${verificationRedirectUrl}/deeplink?forwardCode=true`
         }
       }
       await verifyBeforeUpdateEmail(auth.currentUser, values.email, actionCodeSettings)

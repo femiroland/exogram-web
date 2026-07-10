@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID: string
   readonly VITE_TEMP_NUMBER_BACKEND_API_BASE_PATH: string
   readonly VITE_TEMP_NUMBER_FRONTEND_BASE_APP_URL: string
+  readonly VITE_TEMP_NUMBER_FRONTEND_VERIFICATION_REDIRECT_URL?: string
   readonly VITE_TEMP_NUMBER_WEB_ENABLED_PAYMENT_GATEWAYS: string
   readonly VITE_CDN_BASE_URL: string
   readonly VITE_TELEGRAM_BOT_ID: string

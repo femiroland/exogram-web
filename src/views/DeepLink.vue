@@ -45,50 +45,49 @@
     const lastVisitedPath = localStorage.getItem('lastVisitedPath')
     localStorage.removeItem('lastVisitedPath')
     try {
+      const continueUrl = route.query.continueUrl?.toString()
+
       const auth = getAuth()
       await applyActionCode(auth, route.query.oobCode?.toString() || '')
-      const continueUrl = route.query.continueUrl
+
       if (continueUrl) {
-        if (auth.currentUser) {
-          await auth.currentUser.reload()
-          await auth.currentUser.getIdToken(true)
-        }
-        location.href = continueUrl.toString()
+        location.href = continueUrl
+        return
+      }
+
+      toast.add({
+        id: 'email_verified_notification',
+        text: t('notifications_email_address_verified'),
+        type: 'success'
+      })
+      if (!auth.currentUser) {
+        await redirectToHomePage()
+        return
+      }
+
+      toast.remove('confirm_email')
+      modalStore.forceEmailConfirmationModal = false
+
+      if (route.query.mode === 'verifyAndChangeEmail') {
+        await logout('SignIn', false)
+        return
+      }
+      await auth.currentUser.reload()
+      await auth.currentUser.getIdToken(true) // force refresh token
+      authStore.isEmailVerified = true
+
+      // Force activation after email confirmation
+      const forceActivationDataRaw = localStorage.getItem('order')
+      if (forceActivationDataRaw) {
+        // const forceActivationData = JSON.parse(forceActivationDataRaw)
+        //   if (forceActivationData.timestamp && forceActivationData.timestamp + 15 * 60 * 1000 > Date.now()) {
+        //     this.$store.commit('order/setOrderData', forceActivationData)
+        //     await this.forceActivationRedirect()
+        //   } else {
+        //     this.redirectToLastVisitedPath(lastVisitedPath)
+        //   }
       } else {
-        toast.add({
-          id: 'email_verified_notification',
-          text: t('notifications_email_address_verified'),
-          type: 'success'
-        })
-        if (!auth.currentUser) {
-          await redirectToHomePage()
-          return
-        }
-
-        toast.remove('confirm_email')
-        modalStore.forceEmailConfirmationModal = false
-
-        if (route.query.mode === 'verifyAndChangeEmail') {
-          await logout('SignIn', false)
-          return
-        }
-        await auth.currentUser.reload()
-        await auth.currentUser.getIdToken(true) // force refresh token
-        authStore.isEmailVerified = true
-
-        // Force activation after email confirmation
-        const forceActivationDataRaw = localStorage.getItem('order')
-        if (forceActivationDataRaw) {
-          // const forceActivationData = JSON.parse(forceActivationDataRaw)
-          //   if (forceActivationData.timestamp && forceActivationData.timestamp + 15 * 60 * 1000 > Date.now()) {
-          //     this.$store.commit('order/setOrderData', forceActivationData)
-          //     await this.forceActivationRedirect()
-          //   } else {
-          //     this.redirectToLastVisitedPath(lastVisitedPath)
-          //   }
-        } else {
-          await redirectToLastVisitedPath(lastVisitedPath || '')
-        }
+        await redirectToLastVisitedPath(lastVisitedPath || '')
       }
     } catch (e: unknown) {
       if (e && typeof e === 'object' && 'code' in e) {
@@ -149,6 +148,24 @@
 
   onBeforeMount(async () => {
     if (route.query.mode && route.query.oobCode) {
+      const continueUrl = route.query.continueUrl?.toString()
+      if (continueUrl) {
+        try {
+          const targetUrl = new URL(continueUrl)
+          if (targetUrl.searchParams.get('forwardCode') === 'true') {
+            // Forward action code to another site where the user is authenticated,
+            // so the action is applied and the token is refreshed on that domain
+            targetUrl.searchParams.delete('forwardCode')
+            targetUrl.searchParams.set('mode', route.query.mode.toString())
+            targetUrl.searchParams.set('oobCode', route.query.oobCode.toString())
+            location.href = targetUrl.toString()
+            return
+          }
+        } catch {
+          // continueUrl is not a valid URL — skip
+        }
+      }
+
       if (route.query.mode === 'verifyEmail' || route.query.mode === 'verifyAndChangeEmail') {
         await confirmEmail()
       } else if (route.query.mode === 'recoverEmail') {
