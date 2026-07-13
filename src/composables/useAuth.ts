@@ -124,7 +124,7 @@ export function useAuth() {
       }
     } else if (verificationRedirectUrl) {
       actionCodeSettings = {
-        url: `${verificationRedirectUrl}/new-password`
+        url: `${verificationRedirectUrl}/deeplink?forwardCode=true`
       }
     }
     const auth = getAuth()
