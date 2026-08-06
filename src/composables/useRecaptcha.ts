@@ -57,7 +57,6 @@ export function useRecaptcha() {
       ])
       return await window.grecaptcha.enterprise.execute(enterpriseSiteKey, { action })
     } catch (e) {
-      console.error(`reCAPTCHA execute failed for action "${action}":`, e)
       return ''
     }
   }
