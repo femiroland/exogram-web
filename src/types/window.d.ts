@@ -4,9 +4,10 @@ export {}
 
 declare global {
   interface Window {
-    emitTnWidgetEvent?: (name: TnWidgetEventName, detail?: TnWidgetEventDetail = {}) => void
+    emitTnWidgetEvent?: (name: TnWidgetEventName, detail?: TnWidgetEventDetail) => void
     grecaptcha: {
       enterprise: {
+        ready: (callback: () => void) => void
         execute: (siteKey: string, options: { action: string }) => Promise<string>
       }
     }

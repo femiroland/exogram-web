@@ -51,8 +51,13 @@ export function useRecaptcha() {
 
     try {
       await loadRecaptchaEnterprise()
+      await Promise.race([
+        new Promise<void>((resolve) => window.grecaptcha.enterprise.ready(() => resolve())),
+        new Promise<void>((resolve) => setTimeout(resolve, 5000))
+      ])
       return await window.grecaptcha.enterprise.execute(enterpriseSiteKey, { action })
     } catch (e) {
+      console.error(`reCAPTCHA execute failed for action "${action}":`, e)
       return ''
     }
   }
