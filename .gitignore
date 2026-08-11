@@ -45,6 +45,5 @@ playwright-report
 .playwright-mcp
 test-results
 tests/**/*.js
-tests/.cf-token
 playwright.config.js
 plan.md
