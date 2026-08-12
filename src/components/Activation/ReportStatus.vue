@@ -63,6 +63,7 @@
 <template>
   <button
     @click="handleReportClick"
+    data-testid="activation-report-button"
     :class="[
       'tn:text-xxs tn:h-6 tn:rounded-full tn:px-2 tn:leading-3 tn:font-medium',
       'tn:flex tn:items-center tn:gap-0.5',

@@ -19,7 +19,7 @@
 </script>
 
 <template>
-  <div :class="adaptiveModalWrapperClasses()">
+  <div :class="adaptiveModalWrapperClasses()" data-testid="activation-cancel-after-content">
     <Countdown @finished="$emit('countdownFinished')" :end-time="endTime" :with-circle="true" />
     <div>
       <div :class="adaptiveModalHeaderClasses()">

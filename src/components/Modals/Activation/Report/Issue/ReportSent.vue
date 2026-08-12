@@ -71,7 +71,7 @@
 </script>
 
 <template>
-  <div :class="adaptiveModalWrapperClasses()">
+  <div :class="adaptiveModalWrapperClasses()" data-testid="report-sent-confirmation">
     <CheckCircleIcon v-if="showCheckCircleIcon" class="tn:h-18 tn:w-18" />
     <RetryIcon v-if="showRetry" class="tn:text-primary-900 tn:h-18 tn:w-18 tn:fill-current" />
 

@@ -48,7 +48,7 @@
 <template>
   <div :class="adaptiveModalWrapperClasses()">
     <CheckCircleIcon class="tn:h-18 tn:w-18" />
-    <div>
+    <div data-testid="activation-number-canceled-content">
       <div :class="adaptiveModalHeaderClasses()">
         {{ $t('web_title_number_refunded') }}
       </div>
@@ -59,7 +59,7 @@
 
     <div class="tn:flex tn:w-full tn:flex-col tn:gap-2 tn:lg:flex-row">
       <Button @click="orderNew" fill block :loading="loading">{{ $t('web_order_new_button') }}</Button>
-      <Button @click="$emit('closeModal')" fill block color="secondary">{{ $t('web_no_thanks_button') }}</Button>
+      <Button @click="$emit('closeModal')" fill block color="secondary" data-testid="activation-cancel-no-thanks-button">{{ $t('web_no_thanks_button') }}</Button>
     </div>
   </div>
 </template>

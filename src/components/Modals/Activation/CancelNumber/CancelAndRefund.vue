@@ -32,7 +32,7 @@
 </script>
 
 <template>
-  <div :class="adaptiveModalWrapperClasses()">
+  <div :class="adaptiveModalWrapperClasses()" data-testid="activation-cancel-and-refund-content">
     <div>
       <div :class="adaptiveModalHeaderClasses()">
         {{ $t('web_title_cancel_and_refund') }}
@@ -42,7 +42,7 @@
       </div>
     </div>
 
-    <Button @click="cancel" fill block :loading="cancelNumberLoading">{{ $t('web_cancel_now') }}</Button>
+    <Button @click="cancel" fill block :loading="cancelNumberLoading" data-testid="activation-cancel-now-button">{{ $t('web_cancel_now') }}</Button>
 
     <Checkbox v-model="isChecked" :label="$t('web_don_t_show_again_checkbox')" id="cancel_number_modal_show" />
   </div>

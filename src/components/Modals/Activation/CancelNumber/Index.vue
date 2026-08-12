@@ -57,7 +57,7 @@
 </script>
 
 <template>
-  <Modal v-model="cancelNumberModalStatus" :close-btn="true">
+  <Modal v-model="cancelNumberModalStatus" :close-btn="true" data-testid="activation-cancel-number-modal">
     <CancelAfter
       v-if="showCancelAfter && activation?.cancelable_after"
       @closeModal="close"

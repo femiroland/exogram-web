@@ -7,5 +7,5 @@
 </script>
 
 <template>
-  <button :disabled="disabled"><TrashIcon class="tn:text-primary-900 tn:h-5 tn:w-5" /></button>
+  <button :disabled="disabled" data-testid="activation-cancel-trash-button"><TrashIcon class="tn:text-primary-900 tn:h-5 tn:w-5" /></button>
 </template>

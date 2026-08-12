@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 config({ path: resolve(__dirname, 'tests/.env') })
+
 const reporters: [string, Record<string, unknown>][] = [
   ['html', { open: process.env.PW_NO_REPORT ? 'never' : 'on-failure' }]
 ]
@@ -14,7 +15,7 @@ if (process.env.PW_JUINT_ENABLED === '1') {
 }
 
 export default defineConfig({
-  testMatch: /.*\.spec\.ts/,
+  testMatch: /.*\.spec\.[jt]s/,
   testIgnore: ['**/dist/**', '**/build/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

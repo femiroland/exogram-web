@@ -15,6 +15,7 @@
 <template>
   <button
     @click="$emit('selectReason', reason)"
+    data-testid="report-reason-item"
     :class="[
       'tn:flex tn:items-center tn:justify-between tn:gap-2 tn:rounded-xl',
       'tn:py-4.75 tn:ltr:pr-5 tn:ltr:pl-6 tn:rtl:pr-6 tn:rtl:pl-5',

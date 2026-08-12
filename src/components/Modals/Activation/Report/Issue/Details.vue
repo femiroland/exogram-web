@@ -100,7 +100,7 @@
 </script>
 
 <template>
-  <div :class="adaptiveModalWrapperClasses()">
+  <div :class="adaptiveModalWrapperClasses()" data-testid="report-details-form">
     <div :class="adaptiveModalHeaderClasses()">
       {{ selectedReason.reason_name }}
     </div>
@@ -155,6 +155,7 @@
 
     <Button
       @click="sendReport"
+      data-testid="report-send-button"
       fill
       block
       :loading="loading"

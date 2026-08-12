@@ -53,7 +53,7 @@
 
 <template>
   <Modal v-model="modalStatus" :close-btn="true">
-    <Reasons v-if="!selectedReason && !reportSentResult" @close="close" @selectReason="handleSelectReason" />
+    <Reasons v-if="!selectedReason && !reportSentResult" data-testid="report-issue-reasons" @close="close" @selectReason="handleSelectReason" />
     <Details
       v-else-if="selectedReason && !reportSentResult"
       @handleSentReport="handleSentReport"
