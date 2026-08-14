@@ -35,10 +35,7 @@ export default defineConfig({
       testDir: './tests/e2e/e2e-whitelabel-manual',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.PLAYWRIGHT_WL_BASE_URL,
-        launchOptions: {
-          args: ['--disable-blink-features=AutomationControlled']
-        }
+        baseURL: process.env.PLAYWRIGHT_WL_BASE_URL
       }
     },
     {
@@ -46,10 +43,7 @@ export default defineConfig({
       testDir: './tests/e2e/e2e-sms-manual',
       use: {
         ...devices['Desktop Chrome'],
-        baseURL: process.env.PLAYWRIGHT_SMS_BASE_URL,
-        launchOptions: {
-          args: ['--disable-blink-features=AutomationControlled']
-        }
+        baseURL: process.env.PLAYWRIGHT_SMS_BASE_URL
       }
     }
   ]
