@@ -16,6 +16,8 @@ interface CustomAxiosError extends AxiosError {
   handleByInterceptor: boolean
 }
 
+const ACCOUNT_ON_HOLD_ERRORS = ['AccountOnHoldException', 'CustomerDisabledException', 'KycRequiredException']
+
 export function useApi() {
   let fbAuth: Auth | null = null
   if (!appConfig.wlWidgetMode) fbAuth = getAuth()
@@ -136,8 +138,10 @@ export function useApi() {
                 type: 'warning',
                 permanent: true
               })
-            } else {
+            } else if (ACCOUNT_ON_HOLD_ERRORS.includes(errorData?.errorName ?? '')) {
               modalStore.accountOnHoldModal = true
+            } else {
+              showSomethingWrongModal(err.response)
             }
             break
           case 404:
