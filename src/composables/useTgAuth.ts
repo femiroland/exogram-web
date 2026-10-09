@@ -9,6 +9,7 @@ import { useHelper } from '@/composables/useHelper'
 import { useWlHelper } from '@/composables/wl/useWlHelper'
 import { useAuth } from '@/composables/useAuth'
 import { useDevice } from '@/composables/useDevice'
+import { isAllowedMobileReturnUrl } from '@/utils/redirect'
 import type { ITelegramTokenResponse } from '@/types/api/auth'
 
 export function useTgAuth() {
@@ -78,6 +79,15 @@ export function useTgAuth() {
     // Otherwise fetch it from Telegram (popup flow)
     const user = userData || (await getTelegramUserData())
     if (!user) return
+    // Mobile auth hands the custom token to returnUrl: do not mint a token for an untrusted destination
+    if (isMobileAppAuth && !isAllowedMobileReturnUrl(route.query.returnUrl)) {
+      toast.add({
+        id: 'tg_mobile_invalid_return_url_error',
+        text: 'Invalid return URL parameter.',
+        timeout: 3000
+      })
+      return
+    }
     if (!isMobileAppAuth) authStore.authLoading = true
 
     let token: string | undefined = ''
@@ -100,8 +110,8 @@ export function useTgAuth() {
 
     if (isMobileAppAuth) {
       if (isIOSMobile()) {
-        if (route.query?.returnUrl) {
-          const returnUrl = route.query.returnUrl as string
+        const returnUrl = route.query.returnUrl
+        if (isAllowedMobileReturnUrl(returnUrl)) {
           const connector = returnUrl.includes('?') ? '&' : '?'
           if (token) location.href = `${returnUrl}${connector}status=success&token=${encodeURIComponent(token)}`
           else

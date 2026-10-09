@@ -4,6 +4,7 @@
   import { useToastStore } from '@/stores/toast'
   import { useTgAuth } from '@/composables/useTgAuth'
   import { useDevice } from '@/composables/useDevice'
+  import { isAllowedMobileReturnUrl } from '@/utils/redirect'
   import FullPageSpinner from '@/components/Shared/Spinners/FullPageSpinner.vue'
   import Telegram from '@/components/Auth/Socials/Telegram.vue'
 
@@ -49,7 +50,16 @@
     }
 
     if (route.query?.returnUrl) {
-      returnUrl.value = route.query.returnUrl as string
+      // The Firebase custom token is appended to returnUrl, so never redirect to an unknown destination
+      if (!isAllowedMobileReturnUrl(route.query.returnUrl)) {
+        toast.add({
+          id: 'tg_mobile_invalid_return_url_error',
+          text: 'Invalid return URL parameter.',
+          timeout: 3000
+        })
+        return
+      }
+      returnUrl.value = route.query.returnUrl
       if (isPopupBlocked()) {
         showAuthButton.value = true
       } else {

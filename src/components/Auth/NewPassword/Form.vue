@@ -13,6 +13,7 @@
   import { useHelper } from '@/composables/useHelper'
   import { useWlHelper } from '@/composables/wl/useWlHelper'
   import { parseTranslation } from '@/utils/translate'
+  import { getTrustedWebUrl } from '@/utils/redirect'
   import type { FirebaseError } from '@/types/error'
 
   import Input from '@/components/Shared/Input.vue'
@@ -34,7 +35,7 @@
   onMounted(() => {
     if (route.query.mode && route.query.oobCode && route.query.mode === 'resetPassword') {
       code.value = route.query.oobCode.toString()
-      continueUrl.value = route.query.continueUrl?.toString() || ''
+      continueUrl.value = getTrustedWebUrl(route.query.continueUrl)?.toString() || ''
     }
   })
 

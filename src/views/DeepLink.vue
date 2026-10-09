@@ -8,6 +8,7 @@
   import { useAuthStore } from '@/stores/auth'
   import { useHelper } from '@/composables/useHelper'
   import { useAuth } from '@/composables/useAuth'
+  import { getTrustedWebUrl, isUrlRoutePath } from '@/utils/redirect'
   import type { FirebaseError } from '@/types/error'
 
   import FullPageSpinner from '@/components/Shared/Spinners/FullPageSpinner.vue'
@@ -41,17 +42,21 @@
     })
   }
 
-  const confirmEmail = async () => {
+  const appendActionCode = (url: URL, mode: string, oobCode: string): string => {
+    const target = url.toString()
+    const connector = target.includes('?') ? '&' : '?'
+    return `${target}${connector}mode=${encodeURIComponent(mode)}&oobCode=${encodeURIComponent(oobCode)}`
+  }
+
+  const confirmEmail = async (continueUrl: URL | null) => {
     const lastVisitedPath = localStorage.getItem('lastVisitedPath')
     localStorage.removeItem('lastVisitedPath')
     try {
-      const continueUrl = route.query.continueUrl?.toString()
-
       const auth = getAuth()
       await applyActionCode(auth, route.query.oobCode?.toString() || '')
 
       if (continueUrl) {
-        location.href = continueUrl
+        location.href = continueUrl.toString()
         return
       }
 
@@ -148,42 +153,42 @@
 
   onBeforeMount(async () => {
     if (route.query.mode && route.query.oobCode) {
-      const continueUrl = route.query.continueUrl?.toString()
-      if (continueUrl) {
-        try {
-          const targetUrl = new URL(continueUrl)
-          if (targetUrl.searchParams.get('forwardCode') === 'true') {
-            // Forward action code to another site where the user is authenticated,
-            // so the action is applied and the token is refreshed on that domain
-            targetUrl.searchParams.delete('forwardCode')
-            targetUrl.searchParams.set('mode', route.query.mode.toString())
-            targetUrl.searchParams.set('oobCode', route.query.oobCode.toString())
-            location.href = targetUrl.toString()
-            return
-          }
-        } catch {
-          // continueUrl is not a valid URL — skip
+      const mode = route.query.mode.toString()
+      const oobCode = route.query.oobCode.toString()
+      // continueUrl comes from the email link and can be attacker-supplied: action codes
+      // and post-action redirects are only allowed to our own trusted origins
+      const continueUrl = getTrustedWebUrl(route.query.continueUrl)
+
+      if (continueUrl?.searchParams.get('forwardCode') === 'true') {
+        // Forward action code to another site where the user is authenticated,
+        // so the action is applied and the token is refreshed on that domain
+        if (isUrlRoutePath(continueUrl, '/deeplink')) {
+          continueUrl.searchParams.delete('forwardCode')
+          continueUrl.searchParams.set('mode', mode)
+          continueUrl.searchParams.set('oobCode', oobCode)
+          location.href = continueUrl.toString()
+          return
         }
       }
 
-      if (route.query.mode === 'verifyEmail' || route.query.mode === 'verifyAndChangeEmail') {
-        await confirmEmail()
-      } else if (route.query.mode === 'recoverEmail') {
+      if (mode === 'verifyEmail' || mode === 'verifyAndChangeEmail') {
+        await confirmEmail(continueUrl)
+      } else if (mode === 'recoverEmail') {
         await recoverEmail()
-      } else if (route.query.mode === 'resetPassword') {
-        if (route.query?.continueUrl?.includes('/wl/auth/new-password')) {
+      } else if (mode === 'resetPassword') {
+        if (continueUrl && isUrlRoutePath(continueUrl, '/wl/auth/new-password')) {
           // Redirect to TN White Label NewPassword page
-          location.href = route.query.continueUrl + `&mode=${route.query.mode}&oobCode=${route.query.oobCode}`
-        } else if (route.query?.continueUrl?.includes('/auth/new-password')) {
+          location.href = appendActionCode(continueUrl, mode, oobCode)
+        } else if (continueUrl && isUrlRoutePath(continueUrl, '/auth/new-password')) {
           // Redirect to TN Pro NewPassword page with query params
-          location.href = route.query.continueUrl + `?mode=${route.query.mode}&oobCode=${route.query.oobCode}`
+          location.href = appendActionCode(continueUrl, mode, oobCode)
         } else {
           await router.push({
             name: 'NewPassword',
             query: {
-              mode: route.query.mode,
-              oobCode: route.query.oobCode,
-              continueUrl: route.query.continueUrl
+              mode,
+              oobCode,
+              continueUrl: continueUrl?.toString()
             }
           })
         }
