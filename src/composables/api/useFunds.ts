@@ -29,26 +29,30 @@ const { get, post } = useApi()
 const { isAuthenticated } = storeToRefs(useAuthStore())
 
 const gateways = computed(() => [
-{
-id: Gateway.stripe,
-text: t(‘web_method_dropdown_credit_cards’)
-},
-{
-id: Gateway.crypto,
-text: t(‘web_method_dropdown_cryptocurrency’)
-},
-{
-id: Gateway.paypal,
-text: t(‘web_method_dropdown_paypal’)
-},
-{
-id: Gateway.alipay_qq_wechat,
-text: t(‘web_alipay_qq_we_chat’)
-},
-{
-id: Gateway.other,
-text: t(‘web_method_dropdown_other’)
-}
+  {
+    id: Gateway.kora,
+    text: 'Pay with Naira (Kora)'
+  },
+  {
+    id: Gateway.stripe,
+    text: t('web_method_dropdown_credit_cards')
+  },
+  {
+    id: Gateway.crypto,
+    text: t('web_method_dropdown_cryptocurrency')
+  },
+  {
+    id: Gateway.paypal,
+    text: t('web_method_dropdown_paypal')
+  },
+  {
+    id: Gateway.alipay_qq_wechat,
+    text: t('web_alipay_qq_we_chat')
+  },
+  {
+    id: Gateway.other,
+    text: t('web_method_dropdown_other')
+  }
 ])
 
 const enabledGateways = computed(() => {
