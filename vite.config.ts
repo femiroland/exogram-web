@@ -9,7 +9,7 @@ import { cspPlugin } from './csp.config'
 export default defineConfig({
   cacheDir: 'node_modules/.vite-site',
   server: { port: 3300, allowedHosts: ['localhost', 'act-web3.10min.org'] },
-  base: '/app/',
+  base: '/',
   plugins: [vue(), tailwindcss(), svgLoader({ svgo: false }), cspPlugin()],
   resolve: {
     alias: {
