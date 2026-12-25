@@ -22,13 +22,14 @@
   const route = useRoute()
   const { t } = useI18n()
   const {
-    enabledGateways,
-    enabledMobilePaymentGateways,
-    createStripePaymentIntent,
-    createCryptomusPayment,
-    createPayssionPayment,
-    getPayssionPaymentStatus
-  } = useFunds()
+  enabledGateways,
+  enabledMobilePaymentGateways,
+  createKoraPayment,
+  createStripePaymentIntent,
+  createCryptomusPayment,
+  createPayssionPayment,
+  getPayssionPaymentStatus
+} = useFunds()
   const {
     enabledWLGateways,
     createWLStripePaymentIntent,
@@ -118,6 +119,9 @@
     }
     amountValue.value = Math.ceil(amount.value * 100)
     switch (selectedGateway.value) {
+      case Gateway.kora:
+  await createKoraPayment(amount.value)
+  break
       case Gateway.stripe:
         let result = null
         if (isWlHelperUrl()) {
