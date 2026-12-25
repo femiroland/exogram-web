@@ -46,7 +46,7 @@
     <LogoIcon v-else class="tn:h-8 tn:w-8 tn:sm:h-10 tn:sm:w-10" />
     <div class="tn:text-tn-black-900 tn:text-lg tn:leading-4 tn:font-medium tn:sm:text-2xl">
       <span v-if="config.wlWidgetMode && wlScriptDataParams?.name">{{ wlScriptDataParams.name }}</span>
-      <span v-else>Temp Number</span>
+      <span v-else>Exogram</span>
     </div>
   </div>
 </template>
